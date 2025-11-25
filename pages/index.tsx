@@ -854,7 +854,7 @@ export default function HomePage() {
             Sui developer docs
           </a>
           <a
-            href="https://github.com/mkhedir"
+            href="https://github.com/MehdiKhehdhiri/SuiScope"
             target="_blank"
             rel="noreferrer"
           >
