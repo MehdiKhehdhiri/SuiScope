@@ -15,9 +15,6 @@ type PartyCard = {
   role: string;
 };
 
-const siteTitle = "SuiScope · Sui Transaction Explainer";
-const siteDescription =
-  "SuiScope gives you a human-friendly breakdown of any Sui transaction digest: Move calls, parties, gas, and objects touched.";
 const canonicalUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "";
 
 const formatAddress = (address: string) =>
@@ -33,6 +30,669 @@ const badgeClass = (category: string) =>
   `badge badge-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
 const moveLabel = (call: string) => call.split("::").slice(-1)[0];
+
+const translations = {
+  en: {
+    metaTitle: "SuiScope · Sui Transaction Explainer",
+    metaDescription:
+      "SuiScope gives you a human-friendly breakdown of any Sui transaction digest: Move calls, parties, gas, and objects touched.",
+    heroEyebrow: "SuiScope",
+    heroTitle: "Transaction Explainer",
+    heroLead:
+      "Paste any digest and SuiScope reveals the Move actions, parties, object changes, and gas at a glance.",
+    chipMainnet: "Mainnet ready",
+    chipNative: "Sui-native",
+    step1Label: "Step 1",
+    step1Title: "Provide a transaction digest",
+    step1Body:
+      "We will fetch the transaction, parse it, and surface the humans involved, Move calls, and object changes.",
+    secureCopy: "Secure client-side copy",
+    digestLabel: "Transaction Digest",
+    digestPlaceholder: "0x... or Base58 digest",
+    explainCta: "Explain Transaction",
+    explainingCta: "Explaining...",
+    digestHint: "Powered by your local browser — no digest storage.",
+    errors: {
+      missingDigest: "Please enter a transaction digest.",
+      invalidDigest:
+        "Digests should be 8-130 characters in Base58 or 0x-hex format.",
+      unexpectedResponse: "Unexpected response from the server.",
+      unexpected: "Unexpected error. Please retry.",
+    },
+    chat: {
+      label: "AI chat",
+      title: "Ask about this transaction",
+      subtitle:
+        "Questions stay grounded to the parsed digest — ask about Move calls, gas, or objects.",
+      empty: "Ask a question to start the chat.",
+      placeholder: "Ask about gas, Move calls, parties, or objects…",
+      ask: "Ask",
+      asking: "Asking...",
+      errors: {
+        missingDigest: "Enter a transaction digest first.",
+        missingQuestion: "Ask a question to start the chat.",
+        generic: "Unable to get an answer.",
+      },
+    },
+    quickQuestions: [
+      "Who paid gas and how much?",
+      "What assets moved and who received them?",
+      "List the Move calls and their purpose.",
+      "Any shared objects or NFTs involved?",
+      "Did the transaction fail? If so, why?",
+    ],
+    step2Label: "Step 2",
+    step2Title: "Review the breakdown",
+    step2Body:
+      "Status, key actions, involved parties, and all touched objects in one place.",
+    digestLoaded: "Digest loaded",
+    digestAwaiting: "Awaiting digest",
+    statusLabel: "Status",
+    statusText: { success: "success", failure: "failure" },
+    smartActions: "Smart-contract actions",
+    smartActionsHint:
+      "Move calls executed by this transaction's programmable block.",
+    objectsTouched: "Objects touched",
+    objectsTouchedHint:
+      "Sui tracks assets as objects. This count covers created, mutated, transferred, or deleted objects.",
+    gasUsed: "Gas used (total)",
+    gasUsedHint:
+      "Computation gas pays for CPU work; storage gas pays for on-chain data. Rebates reduce the total spent.",
+    gasBreakdown: (comp: string, storage: string) =>
+      `computation ${comp} • storage ${storage}`,
+    partiesHeading: "Parties",
+    partiesEmpty: "No identifiable parties for this digest.",
+    participantRoles: {
+      initiator: "Initiated the transaction",
+      receiver: "Received assets",
+    },
+    highlighted: "Highlighted actions",
+    moreActions: (count: number) => `+${count} more`,
+    transactionFlow: "Transaction flow",
+    steps: "steps",
+    party1: "Party 1",
+    party2: "Party 2",
+    unknown: "unknown",
+    network: "network",
+    transfers: (count: number) =>
+      count
+        ? `${count} asset transfer${count === 1 ? "" : "s"}`
+        : "No direct transfers",
+    timelineEmpty: "No programmable actions to visualize.",
+    objectsLane: {
+      created: "Created",
+      mutated: "Mutated",
+      transferred: "Transferred",
+      deleted: "Deleted",
+    },
+    categoryLabels: {
+      Coin: "Coin",
+      NFT: "NFT",
+      "Shared object": "Shared object",
+      "Move struct": "Move struct",
+      Object: "Object",
+    },
+    detailsTitle: "Technical breakdown",
+    moveCallsTitle: "Move Calls",
+    moveCallsHint:
+      "Each Move call is a smart-contract function invoked during the transaction.",
+    moveCallsEmpty: "No Move calls recorded.",
+    objectsTitle: "Objects",
+    objectsHint:
+      "Objects can represent coins, NFTs, shared data, or any Move struct stored on-chain.",
+    objectGroup: {
+      noObjects: "No objects.",
+      owner: "Owner:",
+      recipient: "Recipient:",
+      more: (extra: number) => `+${extra} more not shown`,
+    },
+    rawTitle: "Raw Parsed Transaction",
+    copyRaw: "Copy raw parsed transaction",
+    emptyState: {
+      title: "No transaction reviewed yet.",
+      subtitle:
+        "Paste a digest above to see participants, Move calls, gas, and object changes.",
+    },
+    footer: {
+      about: "About SuiScope",
+      text: "Open-source Sui transaction explainer using the Sui JS client and mainnet RPC. Built for fast Move call insights, parties, objects, and gas clarity.",
+      links: {
+        suivision: "SuiVision transactions",
+        docs: "Sui developer docs",
+        github: "GitHub",
+      },
+    },
+    actions: {
+      copyValue: "Copy value",
+      copyDigest: "Copy transaction digest",
+      copyObject: "Copy object ID",
+      copyAddress: "Copy address",
+      copied: "Copied",
+    },
+    infoHints: {
+      smartActions:
+        "Move calls executed by this transaction's programmable block.",
+      objectsTouched:
+        "Sui tracks assets as objects. This count covers created, mutated, transferred, or deleted objects.",
+      gasUsed:
+        "Computation gas pays for CPU work; storage gas pays for on-chain data. Rebates reduce the total spent.",
+      moveCalls:
+        "Each Move call is a smart-contract function invoked during the transaction.",
+      objects:
+        "Objects can represent coins, NFTs, shared data, or any Move struct stored on-chain.",
+    },
+    explanation: {
+      partyLabel: "Party 1",
+      successVerb: "successfully completed",
+      failureVerb: "attempted",
+      transactionWith: "this transaction with",
+      noActions: "no",
+      actionSingular: "smart-contract action",
+      actionPlural: "smart-contract actions",
+      touchedPrefix: "It touched",
+      itemSingular: "on-chain item",
+      itemPlural: "on-chain items",
+      usedGas: "and used a total of",
+      gasUnits: "gas units.",
+      otherNone: "No additional parties received assets.",
+      otherSingle: "Party 2 received assets during the swap.",
+      otherMany: (count: number) => `${count} other parties received assets.`,
+    },
+  },
+  es: {
+    metaTitle: "SuiScope · Explicador de transacciones Sui",
+    metaDescription:
+      "SuiScope te ofrece un desglose claro de cualquier digest de transacción Sui: llamadas Move, partes, gas y objetos afectados.",
+    heroEyebrow: "SuiScope",
+    heroTitle: "Explicador de transacciones",
+    heroLead:
+      "Pega cualquier digest y SuiScope muestra las acciones Move, las partes, los cambios de objetos y el gas de un vistazo.",
+    chipMainnet: "Listo para mainnet",
+    chipNative: "Nativo de Sui",
+    step1Label: "Paso 1",
+    step1Title: "Indica un digest de transacción",
+    step1Body:
+      "Buscaremos la transacción, la parsearemos y mostraremos las personas, llamadas Move y cambios de objetos.",
+    secureCopy: "Copia local segura",
+    digestLabel: "Digest de transacción",
+    digestPlaceholder: "0x... o digest Base58",
+    explainCta: "Explicar transacción",
+    explainingCta: "Explicando...",
+    digestHint: "Funciona en tu navegador: sin guardar el digest.",
+    errors: {
+      missingDigest: "Ingresa un digest de transacción.",
+      invalidDigest:
+        "Los digests deben tener 8-130 caracteres en Base58 o formato hex 0x.",
+      unexpectedResponse: "Respuesta inesperada del servidor.",
+      unexpected: "Error inesperado. Inténtalo de nuevo.",
+    },
+    chat: {
+      label: "Chat IA",
+      title: "Pregunta sobre esta transacción",
+      subtitle:
+        "Las preguntas se basan en el digest parseado: pregunta sobre Move, gas u objetos.",
+      empty: "Haz una pregunta para iniciar el chat.",
+      placeholder: "Pregunta sobre gas, llamadas Move, partes u objetos…",
+      ask: "Preguntar",
+      asking: "Preguntando...",
+      errors: {
+        missingDigest: "Ingresa primero un digest de transacción.",
+        missingQuestion: "Haz una pregunta para iniciar el chat.",
+        generic: "No se pudo obtener una respuesta.",
+      },
+    },
+    quickQuestions: [
+      "¿Quién pagó el gas y cuánto?",
+      "¿Qué activos se movieron y quién los recibió?",
+      "Enumera las llamadas Move y su propósito.",
+      "¿Hay objetos compartidos o NFTs involucrados?",
+      "¿Falló la transacción? Si sí, ¿por qué?",
+    ],
+    step2Label: "Paso 2",
+    step2Title: "Revisa el desglose",
+    step2Body:
+      "Estado, acciones clave, partes involucradas y todos los objetos tocados en un solo lugar.",
+    digestLoaded: "Digest cargado",
+    digestAwaiting: "Esperando digest",
+    statusLabel: "Estado",
+    statusText: { success: "éxito", failure: "fallo" },
+    smartActions: "Acciones de contrato",
+    smartActionsHint:
+      "Llamadas Move ejecutadas por el bloque programable de esta transacción.",
+    objectsTouched: "Objetos afectados",
+    objectsTouchedHint:
+      "Sui maneja activos como objetos. Incluye creados, mutados, transferidos o eliminados.",
+    gasUsed: "Gas usado (total)",
+    gasUsedHint:
+      "El gas de cómputo paga CPU; el de almacenamiento paga datos en cadena. Los rebates reducen el total.",
+    gasBreakdown: (comp: string, storage: string) =>
+      `cómputo ${comp} • almacenamiento ${storage}`,
+    partiesHeading: "Partes",
+    partiesEmpty: "No hay partes identificables para este digest.",
+    participantRoles: {
+      initiator: "Inició la transacción",
+      receiver: "Recibió activos",
+    },
+    highlighted: "Acciones destacadas",
+    moreActions: (count: number) => `+${count} más`,
+    transactionFlow: "Flujo de transacción",
+    steps: "pasos",
+    party1: "Parte 1",
+    party2: "Parte 2",
+    unknown: "desconocido",
+    network: "red",
+    transfers: (count: number) =>
+      count
+        ? `${count} transferencia de activos${count === 1 ? "" : "s"}`
+        : "Sin transferencias directas",
+    timelineEmpty: "Sin acciones programables que mostrar.",
+    objectsLane: {
+      created: "Creados",
+      mutated: "Mutados",
+      transferred: "Transferidos",
+      deleted: "Eliminados",
+    },
+    categoryLabels: {
+      Coin: "Moneda",
+      NFT: "NFT",
+      "Shared object": "Objeto compartido",
+      "Move struct": "Struct Move",
+      Object: "Objeto",
+    },
+    detailsTitle: "Desglose técnico",
+    moveCallsTitle: "Llamadas Move",
+    moveCallsHint:
+      "Cada llamada Move es una función de contrato inteligente ejecutada en la transacción.",
+    moveCallsEmpty: "No hay llamadas Move registradas.",
+    objectsTitle: "Objetos",
+    objectsHint:
+      "Los objetos pueden ser monedas, NFTs, datos compartidos o cualquier struct Move en cadena.",
+    objectGroup: {
+      noObjects: "Sin objetos.",
+      owner: "Propietario:",
+      recipient: "Destinatario:",
+      more: (extra: number) => `+${extra} más no mostrados`,
+    },
+    rawTitle: "Transacción parseada (raw)",
+    copyRaw: "Copiar transacción parseada",
+    emptyState: {
+      title: "Aún no se revisa una transacción.",
+      subtitle:
+        "Pega un digest arriba para ver partes, llamadas Move, gas y cambios de objetos.",
+    },
+    footer: {
+      about: "Sobre SuiScope",
+      text: "Explicador de transacciones Sui open-source con el cliente JS y el RPC de mainnet. Hecho para ver rápido llamadas Move, partes, objetos y gas.",
+      links: {
+        suivision: "Transacciones en SuiVision",
+        docs: "Documentación de Sui",
+        github: "GitHub",
+      },
+    },
+    actions: {
+      copyValue: "Copiar valor",
+      copyDigest: "Copiar digest de transacción",
+      copyObject: "Copiar ID de objeto",
+      copyAddress: "Copiar dirección",
+      copied: "Copiado",
+    },
+    infoHints: {
+      smartActions:
+        "Llamadas Move ejecutadas por el bloque programable de esta transacción.",
+      objectsTouched:
+        "Sui maneja activos como objetos. Incluye creados, mutados, transferidos o eliminados.",
+      gasUsed:
+        "El gas de cómputo paga CPU; el de almacenamiento paga datos en cadena. Los rebates reducen el total.",
+      moveCalls:
+        "Cada llamada Move es una función de contrato inteligente ejecutada en la transacción.",
+      objects:
+        "Los objetos pueden ser monedas, NFTs, datos compartidos o cualquier struct Move en cadena.",
+    },
+    explanation: {
+      partyLabel: "Parte 1",
+      successVerb: "completó",
+      failureVerb: "intentó",
+      transactionWith: "esta transacción con",
+      noActions: "ninguna",
+      actionSingular: "acción de contrato inteligente",
+      actionPlural: "acciones de contrato inteligente",
+      touchedPrefix: "Tocó",
+      itemSingular: "elemento en cadena",
+      itemPlural: "elementos en cadena",
+      usedGas: "y usó un total de",
+      gasUnits: "unidades de gas.",
+      otherNone: "Ninguna otra parte recibió activos.",
+      otherSingle: "La Parte 2 recibió activos durante el intercambio.",
+      otherMany: (count: number) =>
+        `${count} partes adicionales recibieron activos.`,
+    },
+  },
+  fr: {
+    metaTitle: "SuiScope · Explicateur de transactions Sui",
+    metaDescription:
+      "SuiScope fournit un résumé clair de tout digest de transaction Sui : appels Move, parties, gaz et objets touchés.",
+    heroEyebrow: "SuiScope",
+    heroTitle: "Explainer de transaction",
+    heroLead:
+      "Collez un digest et SuiScope affiche les actions Move, les parties, les objets modifiés et le gaz en un coup d'œil.",
+    chipMainnet: "Prêt pour mainnet",
+    chipNative: "Natif Sui",
+    step1Label: "Étape 1",
+    step1Title: "Fournir un digest de transaction",
+    step1Body:
+      "Nous récupérons la transaction, la parsions et affichons les personnes impliquées, les appels Move et les changements d'objets.",
+    secureCopy: "Copie locale sécurisée",
+    digestLabel: "Digest de transaction",
+    digestPlaceholder: "0x... ou digest Base58",
+    explainCta: "Expliquer la transaction",
+    explainingCta: "Explication...",
+    digestHint: "Fonctionne dans votre navigateur — aucune sauvegarde du digest.",
+    errors: {
+      missingDigest: "Saisissez un digest de transaction.",
+      invalidDigest:
+        "Les digests doivent faire 8 à 130 caractères en Base58 ou hex 0x.",
+      unexpectedResponse: "Réponse inattendue du serveur.",
+      unexpected: "Erreur inattendue. Veuillez réessayer.",
+    },
+    chat: {
+      label: "Chat IA",
+      title: "Questions sur cette transaction",
+      subtitle:
+        "Les questions restent liées au digest parsé — demandez sur les appels Move, le gaz ou les objets.",
+      empty: "Posez une question pour démarrer le chat.",
+      placeholder: "Demandez sur le gaz, les appels Move, les parties ou les objets…",
+      ask: "Demander",
+      asking: "Envoi...",
+      errors: {
+        missingDigest: "Entrez d'abord un digest de transaction.",
+        missingQuestion: "Posez une question pour démarrer le chat.",
+        generic: "Impossible d'obtenir une réponse.",
+      },
+    },
+    quickQuestions: [
+      "Qui a payé le gaz et combien ?",
+      "Quels actifs ont bougé et qui les a reçus ?",
+      "Liste des appels Move et leur objectif.",
+      "Des objets partagés ou des NFTs impliqués ?",
+      "La transaction a-t-elle échoué ? Si oui, pourquoi ?",
+    ],
+    step2Label: "Étape 2",
+    step2Title: "Consulter le détail",
+    step2Body:
+      "Statut, actions clés, parties impliquées et tous les objets touchés, en un seul endroit.",
+    digestLoaded: "Digest chargé",
+    digestAwaiting: "En attente du digest",
+    statusLabel: "Statut",
+    statusText: { success: "succès", failure: "échec" },
+    smartActions: "Actions de contrat",
+    smartActionsHint:
+      "Appels Move exécutés par le bloc programmable de cette transaction.",
+    objectsTouched: "Objets touchés",
+    objectsTouchedHint:
+      "Sui gère les actifs en tant qu'objets. Inclut créés, modifiés, transférés ou supprimés.",
+    gasUsed: "Gaz utilisé (total)",
+    gasUsedHint:
+      "Le gaz de calcul paie le CPU ; le gaz de stockage paie les données on-chain. Les rabais réduisent le total.",
+    gasBreakdown: (comp: string, storage: string) =>
+      `calcul ${comp} • stockage ${storage}`,
+    partiesHeading: "Parties",
+    partiesEmpty: "Aucune partie identifiable pour ce digest.",
+    participantRoles: {
+      initiator: "A initié la transaction",
+      receiver: "A reçu des actifs",
+    },
+    highlighted: "Actions mises en avant",
+    moreActions: (count: number) => `+${count} de plus`,
+    transactionFlow: "Flux de transaction",
+    steps: "étapes",
+    party1: "Partie 1",
+    party2: "Partie 2",
+    unknown: "inconnue",
+    network: "réseau",
+    transfers: (count: number) =>
+      count
+        ? `${count} transfert d'actif${count === 1 ? "" : "s"}`
+        : "Aucun transfert direct",
+    timelineEmpty: "Aucune action programmable à afficher.",
+    objectsLane: {
+      created: "Créés",
+      mutated: "Modifiés",
+      transferred: "Transférés",
+      deleted: "Supprimés",
+    },
+    categoryLabels: {
+      Coin: "Pièce",
+      NFT: "NFT",
+      "Shared object": "Objet partagé",
+      "Move struct": "Struct Move",
+      Object: "Objet",
+    },
+    detailsTitle: "Détail technique",
+    moveCallsTitle: "Appels Move",
+    moveCallsHint:
+      "Chaque appel Move est une fonction de contrat exécutée dans la transaction.",
+    moveCallsEmpty: "Aucun appel Move enregistré.",
+    objectsTitle: "Objets",
+    objectsHint:
+      "Les objets peuvent être des pièces, NFTs, données partagées ou tout struct Move stocké on-chain.",
+    objectGroup: {
+      noObjects: "Aucun objet.",
+      owner: "Propriétaire :",
+      recipient: "Destinataire :",
+      more: (extra: number) => `+${extra} autres non affichés`,
+    },
+    rawTitle: "Transaction parsée (brut)",
+    copyRaw: "Copier la transaction parsée",
+    emptyState: {
+      title: "Aucune transaction encore affichée.",
+      subtitle:
+        "Collez un digest ci-dessus pour voir parties, appels Move, gaz et changements d'objets.",
+    },
+    footer: {
+      about: "À propos de SuiScope",
+      text: "Explainer de transactions Sui open-source avec le client JS et le RPC mainnet. Pensé pour voir rapidement appels Move, parties, objets et gaz.",
+      links: {
+        suivision: "Transactions SuiVision",
+        docs: "Docs développeur Sui",
+        github: "GitHub",
+      },
+    },
+    actions: {
+      copyValue: "Copier la valeur",
+      copyDigest: "Copier le digest",
+      copyObject: "Copier l'ID d'objet",
+      copyAddress: "Copier l'adresse",
+      copied: "Copié",
+    },
+    infoHints: {
+      smartActions:
+        "Appels Move exécutés par le bloc programmable de cette transaction.",
+      objectsTouched:
+        "Sui gère les actifs en tant qu'objets. Inclut créés, modifiés, transférés ou supprimés.",
+      gasUsed:
+        "Le gaz de calcul paie le CPU ; le gaz de stockage paie les données on-chain. Les rabais réduisent le total.",
+      moveCalls:
+        "Chaque appel Move est une fonction de contrat exécutée dans la transaction.",
+      objects:
+        "Les objets peuvent être des pièces, NFTs, données partagées ou tout struct Move stocké on-chain.",
+    },
+    explanation: {
+      partyLabel: "Partie 1",
+      successVerb: "a terminé",
+      failureVerb: "a tenté",
+      transactionWith: "cette transaction avec",
+      noActions: "aucune",
+      actionSingular: "action de contrat intelligent",
+      actionPlural: "actions de contrat intelligent",
+      touchedPrefix: "Cela a touché",
+      itemSingular: "élément on-chain",
+      itemPlural: "éléments on-chain",
+      usedGas: "et a utilisé au total",
+      gasUnits: "unités de gaz.",
+      otherNone: "Aucune autre partie n'a reçu d'actifs.",
+      otherSingle: "La Partie 2 a reçu des actifs pendant l'échange.",
+      otherMany: (count: number) =>
+        `${count} autres parties ont reçu des actifs.`,
+    },
+  },
+  zh: {
+    metaTitle: "SuiScope · Sui 交易解析",
+    metaDescription:
+      "SuiScope 让任何 Sui 交易 digest 更易读：Move 调用、参与方、gas 和涉及的对象。",
+    heroEyebrow: "SuiScope",
+    heroTitle: "交易解释器",
+    heroLead:
+      "粘贴任意 digest，SuiScope 会展示 Move 调用、参与方、对象变化和 gas 消耗。",
+    chipMainnet: "主网可用",
+    chipNative: "原生 Sui",
+    step1Label: "步骤 1",
+    step1Title: "提供交易 digest",
+    step1Body: "我们会抓取交易、解析它，并展示参与方、Move 调用和对象变化。",
+    secureCopy: "本地安全复制",
+    digestLabel: "交易 Digest",
+    digestPlaceholder: "0x... 或 Base58 digest",
+    explainCta: "解释交易",
+    explainingCta: "解释中...",
+    digestHint: "完全在浏览器中运行，不会存储 digest。",
+    errors: {
+      missingDigest: "请输入交易 digest。",
+      invalidDigest:
+        "Digest 需为 8-130 个字符的 Base58 或 0x 开头的十六进制。",
+      unexpectedResponse: "服务器返回了意外的响应。",
+      unexpected: "发生意外错误，请重试。",
+    },
+    chat: {
+      label: "AI 聊天",
+      title: "询问这笔交易",
+      subtitle:
+        "问题基于已解析的 digest——可询问 Move 调用、gas 或对象。",
+      empty: "提问以开始聊天。",
+      placeholder: "询问 gas、Move 调用、参与方或对象…",
+      ask: "提问",
+      asking: "提问中...",
+      errors: {
+        missingDigest: "请先输入交易 digest。",
+        missingQuestion: "提问以开始聊天。",
+        generic: "无法获取答案。",
+      },
+    },
+    quickQuestions: [
+      "谁支付了 gas，花了多少？",
+      "哪些资产发生变动，谁收到了？",
+      "列出 Move 调用及其用途。",
+      "是否涉及共享对象或 NFT？",
+      "交易是否失败？如果是，原因是什么？",
+    ],
+    step2Label: "步骤 2",
+    step2Title: "查看解析结果",
+    step2Body: "状态、关键操作、参与方和所有涉及的对象一目了然。",
+    digestLoaded: "Digest 已加载",
+    digestAwaiting: "等待 digest",
+    statusLabel: "状态",
+    statusText: { success: "成功", failure: "失败" },
+    smartActions: "合约动作",
+    smartActionsHint: "此交易的可编程区块中执行的 Move 调用。",
+    objectsTouched: "涉及的对象",
+    objectsTouchedHint: "Sui 将资产视为对象，统计创建、修改、转移或删除的对象。",
+    gasUsed: "Gas 消耗（总计）",
+    gasUsedHint: "计算 gas 支付 CPU，存储 gas 支付链上数据，返还会降低总费用。",
+    gasBreakdown: (comp: string, storage: string) =>
+      `计算 ${comp} • 存储 ${storage}`,
+    partiesHeading: "参与方",
+    partiesEmpty: "此 digest 没有可识别的参与方。",
+    participantRoles: {
+      initiator: "发起了这笔交易",
+      receiver: "收到了资产",
+    },
+    highlighted: "重点动作",
+    moreActions: (count: number) => `+${count} 条更多`,
+    transactionFlow: "交易流程",
+    steps: "步骤",
+    party1: "参与方 1",
+    party2: "参与方 2",
+    unknown: "未知",
+    network: "网络",
+    transfers: (count: number) =>
+      count ? `${count} 笔资产转移` : "无直接转移",
+    timelineEmpty: "没有可视化的可编程动作。",
+    objectsLane: {
+      created: "新建",
+      mutated: "修改",
+      transferred: "转移",
+      deleted: "删除",
+    },
+    categoryLabels: {
+      Coin: "代币",
+      NFT: "NFT",
+      "Shared object": "共享对象",
+      "Move struct": "Move 结构体",
+      Object: "对象",
+    },
+    detailsTitle: "技术明细",
+    moveCallsTitle: "Move 调用",
+    moveCallsHint: "每个 Move 调用都是交易中执行的合约函数。",
+    moveCallsEmpty: "没有记录 Move 调用。",
+    objectsTitle: "对象",
+    objectsHint: "对象可以是代币、NFT、共享数据或任何链上 Move 结构体。",
+    objectGroup: {
+      noObjects: "没有对象。",
+      owner: "所有者：",
+      recipient: "接收方：",
+      more: (extra: number) => `+${extra} 条未显示`,
+    },
+    rawTitle: "解析后的原始交易",
+    copyRaw: "复制解析结果",
+    emptyState: {
+      title: "尚未查看交易。",
+      subtitle: "在上方粘贴 digest 以查看参与方、Move 调用、gas 和对象变化。",
+    },
+    footer: {
+      about: "关于 SuiScope",
+      text: "开源的 Sui 交易解释器，使用 Sui JS 客户端和主网 RPC，快速查看 Move 调用、参与方、对象和 gas。",
+      links: {
+        suivision: "SuiVision 交易",
+        docs: "Sui 开发者文档",
+        github: "GitHub",
+      },
+    },
+    actions: {
+      copyValue: "复制",
+      copyDigest: "复制交易 digest",
+      copyObject: "复制对象 ID",
+      copyAddress: "复制地址",
+      copied: "已复制",
+    },
+    infoHints: {
+      smartActions: "此交易的可编程区块中执行的 Move 调用。",
+      objectsTouched:
+        "Sui 将资产视为对象，统计创建、修改、转移或删除的对象。",
+      gasUsed:
+        "计算 gas 支付 CPU，存储 gas 支付链上数据，返还会降低总费用。",
+      moveCalls: "每个 Move 调用都是交易中执行的合约函数。",
+      objects: "对象可以是代币、NFT、共享数据或任何链上 Move 结构体。",
+    },
+    explanation: {
+      partyLabel: "参与方 1",
+      successVerb: "成功完成了",
+      failureVerb: "尝试了",
+      transactionWith: "这笔交易，包含",
+      noActions: "没有",
+      actionSingular: "合约动作",
+      actionPlural: "合约动作",
+      touchedPrefix: "涉及",
+      itemSingular: "个链上对象",
+      itemPlural: "个链上对象",
+      usedGas: "并消耗了总计",
+      gasUnits: "gas 单位。",
+      otherNone: "没有其他参与方收到资产。",
+      otherSingle: "参与方 2 在交换中收到了资产。",
+      otherMany: (count: number) => `${count} 个其他参与方收到了资产。`,
+    },
+  },
+} as const;
+
+type LanguageCode = keyof typeof translations;
+type Copy = (typeof translations)[LanguageCode];
 
 function CopyGlyph() {
   return (
@@ -63,10 +723,12 @@ function CopyButton({
   value,
   label = "Copy value",
   variant = "chip",
+  copiedLabel = "Copied",
 }: {
   value: string;
   label?: string;
   variant?: "chip" | "icon";
+  copiedLabel?: string;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -97,7 +759,7 @@ function CopyButton({
           handleCopy();
         }
       }}
-      aria-label={copied ? "Copied" : label}
+      aria-label={copied ? copiedLabel : label}
     >
       {copied ? <span className="copy-check">✓</span> : <CopyGlyph />}
     </span>
@@ -130,18 +792,7 @@ export default function HomePage() {
   const [chatInput, setChatInput] = useState("");
   const [chatError, setChatError] = useState<string | null>(null);
   const [isChatLoading, setIsChatLoading] = useState(false);
-  const [language, setLanguage] = useState("en");
-
-  const quickQuestions = useMemo(
-    () => [
-      "Who paid gas and how much?",
-      "What assets moved and who received them?",
-      "List the Move calls and their purpose.",
-      "Any shared objects or NFTs involved?",
-      "Did the transaction fail? If so, why?"
-    ],
-    []
-  );
+  const [language, setLanguage] = useState<LanguageCode>("en");
 
   const languageOptions = useMemo(
     () => [
@@ -153,11 +804,26 @@ export default function HomePage() {
     []
   );
 
+  const copy = useMemo<Copy>(() => translations[language] ?? translations.en, [language]);
+
+  const quickQuestions = useMemo(() => copy.quickQuestions, [copy]);
+  const pageTitle = copy.metaTitle;
+  const pageDescription = copy.metaDescription;
+
   useEffect(() => {
     setChatMessages([]);
     setChatError(null);
     setChatInput("");
   }, [digest]);
+
+  useEffect(() => {
+    setError(null);
+    setChatError(null);
+  }, [language]);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -202,13 +868,11 @@ export default function HomePage() {
     event.preventDefault();
     const normalized = normalizeDigest(digest);
     if (!normalized) {
-      setError("Please enter a transaction digest.");
+      setError(copy.errors.missingDigest);
       return;
     }
     if (!isLikelyDigest(normalized)) {
-      setError(
-        "Digests should be 8-130 characters in Base58 or 0x-hex format."
-      );
+      setError(copy.errors.invalidDigest);
       return;
     }
 
@@ -243,13 +907,13 @@ export default function HomePage() {
       }
 
       if (!data || typeof data !== "object") {
-        throw new Error("Unexpected response from the server.");
+        throw new Error(copy.errors.unexpectedResponse);
       }
 
       setResult(data as ExplainResponse);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Unexpected error. Please retry."
+        err instanceof Error ? err.message : copy.errors.unexpected
       );
     } finally {
       setIsLoading(false);
@@ -260,11 +924,11 @@ export default function HomePage() {
     const normalized = normalizeDigest(digest);
     const message = (questionText ?? chatInput).trim();
     if (!normalized) {
-      setChatError("Enter a transaction digest first.");
+      setChatError(copy.chat.errors.missingDigest);
       return;
     }
     if (!message) {
-      setChatError("Ask a question to start the chat.");
+      setChatError(copy.chat.errors.missingQuestion);
       return;
     }
 
@@ -286,10 +950,10 @@ export default function HomePage() {
       });
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data?.error ?? "Chat request failed");
+        throw new Error(data?.error ?? copy.chat.errors.generic);
       }
       if (!data?.answer) {
-        throw new Error("No answer returned from chat.");
+        throw new Error(copy.chat.errors.generic);
       }
       setChatMessages((prev) => [
         ...prev,
@@ -297,7 +961,7 @@ export default function HomePage() {
       ]);
     } catch (err) {
       setChatError(
-        err instanceof Error ? err.message : "Unable to get an answer."
+        err instanceof Error ? err.message : copy.chat.errors.generic
       );
     } finally {
       setIsChatLoading(false);
@@ -320,26 +984,54 @@ export default function HomePage() {
     );
   }, [result]);
 
+  const localizedExplanation = useMemo(() => {
+    if (!result) return null;
+    const parsedTx = result.parsedTx;
+    const moveCount = parsedTx.moveCalls.length;
+    const statusVerb =
+      parsedTx.status === "success"
+        ? copy.explanation.successVerb
+        : copy.explanation.failureVerb;
+    const actionLabel =
+      moveCount === 1
+        ? copy.explanation.actionSingular
+        : copy.explanation.actionPlural;
+    const moveCountText =
+      moveCount === 0 ? copy.explanation.noActions : moveCount.toString();
+    const objectLabel =
+      objectsTouched === 1
+        ? copy.explanation.itemSingular
+        : copy.explanation.itemPlural;
+    const otherPartyNote =
+      parsedTx.counterparties.length === 0
+        ? copy.explanation.otherNone
+        : parsedTx.counterparties.length === 1
+        ? copy.explanation.otherSingle
+        : copy.explanation.otherMany(parsedTx.counterparties.length);
+
+    return `${copy.explanation.partyLabel} ${statusVerb} ${copy.explanation.transactionWith} ${moveCountText} ${actionLabel}. ${copy.explanation.touchedPrefix} ${objectsTouched} ${objectLabel} ${copy.explanation.usedGas} ${parsedTx.gasUsed.total} ${copy.explanation.gasUnits} ${otherPartyNote}`;
+  }, [copy, objectsTouched, result]);
+
   const participants = useMemo<PartyCard[]>(() => {
     if (!result) return [];
     const items: PartyCard[] = [];
     if (result.parsedTx.sender) {
       items.push({
-        label: "Party 1",
+        label: copy.party1,
         address: result.parsedTx.sender,
-        role: "Initiated the transaction",
+        role: copy.participantRoles.initiator,
       });
     }
     const counterparty = result.parsedTx.counterparties[0];
     if (counterparty) {
       items.push({
-        label: "Party 2",
+        label: copy.party2,
         address: counterparty,
-        role: "Received assets",
+        role: copy.participantRoles.receiver,
       });
     }
     return items;
-  }, [result]);
+  }, [copy, result]);
 
   const highlightMoveCalls = result?.parsedTx.moveCalls.slice(0, 3) ?? [];
   const remainingMoves = result
@@ -359,7 +1051,7 @@ export default function HomePage() {
           <p>
             {label}: 0
           </p>
-          <p className="muted small">No objects.</p>
+          <p className="muted small">{copy.objectGroup.noObjects}</p>
         </div>
       );
     }
@@ -376,8 +1068,9 @@ export default function HomePage() {
                 <span title={obj.id}>{formatId(obj.id)}</span>
                 <CopyButton
                   value={obj.id}
-                  label="Copy object ID"
+                  label={copy.actions.copyObject}
                   variant="chip"
+                  copiedLabel={copy.actions.copied}
                 />
               </div>
               {obj.type && (
@@ -391,19 +1084,25 @@ export default function HomePage() {
                     key={`${obj.id}-${category}`}
                     className={badgeClass(category)}
                   >
-                    {category}
+                    {copy.categoryLabels?.[
+                      category as keyof Copy["categoryLabels"]
+                    ] ?? category}
                   </span>
                 ))}
               </div>
-              <p className="muted small">Owner: {obj.owner}</p>
+              <p className="muted small">
+                {copy.objectGroup.owner} {obj.owner}
+              </p>
               {obj.recipient && (
-                <p className="muted small">Recipient: {obj.recipient}</p>
+                <p className="muted small">
+                  {copy.objectGroup.recipient} {obj.recipient}
+                </p>
               )}
             </li>
           ))}
           {items.length > 3 && (
             <li className="muted small">
-              +{items.length - 3} more not shown
+              {copy.objectGroup.more(items.length - 3)}
             </li>
           )}
         </ul>
@@ -414,10 +1113,10 @@ export default function HomePage() {
   return (
     <>
       <Head>
-        <title>{siteTitle}</title>
-        <meta name="description" content={siteDescription} />
-        <meta property="og:title" content={siteTitle} />
-        <meta property="og:description" content={siteDescription} />
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDescription} />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={pageDescription} />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
         {canonicalUrl ? <link rel="canonical" href={canonicalUrl} /> : null}
@@ -435,23 +1134,24 @@ export default function HomePage() {
               />
             </div>
             <div>
-              <p className="eyebrow">SuiScope</p>
-              <h1>Transaction Explainer</h1>
+              <p className="eyebrow">{copy.heroEyebrow}</p>
+              <h1>{copy.heroTitle}</h1>
             </div>
           </div>
           <p className="muted lead">
-            Paste any digest and SuiScope reveals the Move actions, parties,
-            object changes, and gas at a glance.
+            {copy.heroLead}
           </p>
         </div>
         <div className="hero-chips">
-          <span className="chip muted">Mainnet ready</span>
-          <span className="chip">Sui-native</span>
+          <span className="chip muted">{copy.chipMainnet}</span>
+          <span className="chip">{copy.chipNative}</span>
           <div className="lang-select">
             <select
               id="language-select"
               value={language}
-              onChange={(event) => setLanguage(event.target.value)}
+              onChange={(event) =>
+                setLanguage(event.target.value as LanguageCode)
+              }
             >
               {languageOptions.map((opt) => (
                 <option key={opt.code} value={opt.code}>
@@ -467,18 +1167,15 @@ export default function HomePage() {
         <section className="panel form-panel">
           <header className="panel-head">
             <div>
-              <p className="muted tiny">Step 1</p>
-              <h2>Provide a transaction digest</h2>
-              <p className="muted">
-                We will fetch the transaction, parse it, and surface the humans
-                involved, Move calls, and object changes.
-              </p>
+              <p className="muted tiny">{copy.step1Label}</p>
+              <h2>{copy.step1Title}</h2>
+              <p className="muted">{copy.step1Body}</p>
             </div>
-            <span className="pill accent">Secure client-side copy</span>
+            <span className="pill accent">{copy.secureCopy}</span>
           </header>
 
           <form className="form" onSubmit={handleExplain}>
-            <label htmlFor="digest-input">Transaction Digest</label>
+            <label htmlFor="digest-input">{copy.digestLabel}</label>
             <div className="input-row copy-pill digest-pill">
               <input
                 id="digest-input"
@@ -487,22 +1184,23 @@ export default function HomePage() {
                 onChange={(event) => setDigest(event.target.value)}
                 onFocus={() => setChatOpen(true)}
                 onClick={() => setChatOpen(true)}
-                placeholder="0x... or Base58 digest"
+                placeholder={copy.digestPlaceholder}
               />
               {digest && (
                 <CopyButton
                   value={digest}
-                  label="Copy transaction digest"
+                  label={copy.actions.copyDigest}
                   variant="icon"
+                  copiedLabel={copy.actions.copied}
                 />
               )}
             </div>
             <div className="action-row">
               <button type="submit" disabled={isLoading}>
-                {isLoading ? "Explaining..." : "Explain Transaction"}
+                {isLoading ? copy.explainingCta : copy.explainCta}
               </button>
               <p className="muted tiny">
-                Powered by your local browser — no digest storage.
+                {copy.digestHint}
               </p>
             </div>
           </form>
@@ -513,13 +1211,16 @@ export default function HomePage() {
           )}
 
           {(chatOpen || chatMessages.length > 0 || chatError) && (
-            <section className="chat-panel" aria-label="Ask about this transaction">
+            <section
+              className="chat-panel"
+              aria-label={copy.chat.title}
+            >
               <header className="chat-head">
                 <div>
-                  <p className="muted tiny">AI chat</p>
-                  <h3>Ask about this transaction</h3>
+                  <p className="muted tiny">{copy.chat.label}</p>
+                  <h3>{copy.chat.title}</h3>
                   <p className="muted small">
-                    Questions stay grounded to the parsed digest — ask about Move calls, gas, or objects.
+                    {copy.chat.subtitle}
                   </p>
                 </div>
                 <div className="chat-actions">
@@ -539,7 +1240,7 @@ export default function HomePage() {
 
               <div className="chat-body">
                 {chatMessages.length === 0 ? (
-                  <p className="muted small">Ask a question to start the chat.</p>
+                  <p className="muted small">{copy.chat.empty}</p>
                 ) : (
                   <div className="chat-messages">
                     {chatMessages.map((msg, idx) => (
@@ -570,11 +1271,11 @@ export default function HomePage() {
                   type="text"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Ask about gas, Move calls, parties, or objects…"
+                  placeholder={copy.chat.placeholder}
                   disabled={isChatLoading}
                 />
                 <button type="submit" disabled={isChatLoading}>
-                  {isChatLoading ? "Asking..." : "Ask"}
+                  {isChatLoading ? copy.chat.asking : copy.chat.ask}
                 </button>
               </form>
             </section>
@@ -584,25 +1285,25 @@ export default function HomePage() {
         <section className="panel summary">
           <header className="panel-head">
             <div>
-              <p className="muted tiny">Step 2</p>
-              <h2>Review the breakdown</h2>
+              <p className="muted tiny">{copy.step2Label}</p>
+              <h2>{copy.step2Title}</h2>
               <p className="muted">
-                Status, key actions, involved parties, and all touched objects in one place.
+                {copy.step2Body}
               </p>
             </div>
             <span className="pill subtle">
-              {result ? "Digest loaded" : "Awaiting digest"}
+              {result ? copy.digestLoaded : copy.digestAwaiting}
             </span>
           </header>
           {result ? (
             <>
               <article className="summary-pill">
-                <p>{result.explanation}</p>
+                <p>{localizedExplanation ?? result.explanation}</p>
               </article>
 
               <div className="stat-grid">
                 <div className="stat-card">
-                  <p>Status</p>
+                  <p>{copy.statusLabel}</p>
                   <strong
                     className={
                       result.parsedTx.status === "success"
@@ -610,39 +1311,42 @@ export default function HomePage() {
                         : "status error"
                     }
                   >
-                    {result.parsedTx.status}
+                    {copy.statusText[result.parsedTx.status] ??
+                      result.parsedTx.status}
                   </strong>
                 </div>
                 <div className="stat-card">
                   <p>
-                    Smart-contract actions{" "}
-                    <InfoHint text="Move calls executed by this transaction's programmable block." />
+                    {copy.smartActions}{" "}
+                    <InfoHint text={copy.infoHints.smartActions} />
                   </p>
                   <strong>{result.parsedTx.moveCalls.length}</strong>
                 </div>
                 <div className="stat-card">
                   <p>
-                    Objects touched{" "}
-                    <InfoHint text="Sui tracks assets as objects. This count covers created, mutated, transferred, or deleted objects." />
+                    {copy.objectsTouched}{" "}
+                    <InfoHint text={copy.infoHints.objectsTouched} />
                   </p>
                   <strong>{objectsTouched}</strong>
                 </div>
                 <div className="stat-card">
                   <p>
-                    Gas used (total){" "}
-                    <InfoHint text="Computation gas pays for CPU work; storage gas pays for on-chain data. Rebates reduce the total spent." />
+                    {copy.gasUsed}{" "}
+                    <InfoHint text={copy.infoHints.gasUsed} />
                   </p>
                   <strong>{result.parsedTx.gasUsed.total}</strong>
                   <span className="muted small">
-                    computation {result.parsedTx.gasUsed.computation} • storage{" "}
-                    {result.parsedTx.gasUsed.storage}
+                    {copy.gasBreakdown(
+                      result.parsedTx.gasUsed.computation,
+                      result.parsedTx.gasUsed.storage
+                    )}
                   </span>
                 </div>
               </div>
 
               <div className="section-split">
                 <div>
-                  <p className="muted">Parties</p>
+                  <p className="muted">{copy.partiesHeading}</p>
                   <div className="participants">
                     {participants.length ? (
                       participants.map((party) => (
@@ -662,22 +1366,23 @@ export default function HomePage() {
                             </a>
                             <CopyButton
                               value={party.address}
-                              label="Copy address"
+                              label={copy.actions.copyAddress}
                               variant="chip"
+                              copiedLabel={copy.actions.copied}
                             />
                           </div>
                         </div>
                       ))
                     ) : (
                       <p className="muted">
-                        No identifiable parties for this digest.
+                        {copy.partiesEmpty}
                       </p>
                     )}
                   </div>
                 </div>
                 {highlightMoveCalls.length > 0 && (
                   <div>
-                    <p className="muted">Highlighted actions</p>
+                    <p className="muted">{copy.highlighted}</p>
                     <div className="chip-row">
                       {highlightMoveCalls.map((call) => (
                         <span key={call} className="chip">
@@ -685,7 +1390,9 @@ export default function HomePage() {
                         </span>
                       ))}
                       {remainingMoves > 0 && (
-                        <span className="chip muted">+{remainingMoves} more</span>
+                        <span className="chip muted">
+                          {copy.moreActions(remainingMoves)}
+                        </span>
                       )}
                     </div>
                   </div>
@@ -694,36 +1401,32 @@ export default function HomePage() {
 
               <section className="visualizer">
                 <div className="visualizer-head">
-                  <h3>Transaction flow</h3>
+                  <h3>{copy.transactionFlow}</h3>
                   <span className="pill subtle">
-                    {timelineCalls.length} steps
+                    {timelineCalls.length} {copy.steps}
                   </span>
                 </div>
                 <div className="lane parties">
                   <div className="party-node">
-                    <p>Party 1</p>
+                    <p>{copy.party1}</p>
                     <strong>
                       {participants[0]
                         ? formatAddress(participants[0].address)
-                        : "unknown"}
+                        : copy.unknown}
                     </strong>
                   </div>
                   <div className="transfer-connector">
                     <span />
                     <p>
-                      {transfers.length
-                        ? `${transfers.length} asset transfer${
-                            transfers.length === 1 ? "" : "s"
-                          }`
-                        : "No direct transfers"}
+                      {copy.transfers(transfers.length)}
                     </p>
                   </div>
                   <div className="party-node">
-                    <p>Party 2</p>
+                    <p>{copy.party2}</p>
                     <strong>
                       {participants[1]
                         ? formatAddress(participants[1].address)
-                        : "network"}
+                        : copy.network}
                     </strong>
                   </div>
                 </div>
@@ -739,37 +1442,37 @@ export default function HomePage() {
                       </div>
                     ))
                   ) : (
-                    <p className="muted">No programmable actions to visualize.</p>
+                    <p className="muted">{copy.timelineEmpty}</p>
                   )}
                 </div>
 
                 <div className="lane objects-lane">
                   <div>
-                    <p className="muted">Created</p>
+                    <p className="muted">{copy.objectsLane.created}</p>
                     <strong>{created.length}</strong>
                   </div>
                   <div>
-                    <p className="muted">Mutated</p>
+                    <p className="muted">{copy.objectsLane.mutated}</p>
                     <strong>{mutated.length}</strong>
                   </div>
                   <div>
-                    <p className="muted">Transferred</p>
+                    <p className="muted">{copy.objectsLane.transferred}</p>
                     <strong>{transfers.length}</strong>
                   </div>
                   <div>
-                    <p className="muted">Deleted</p>
+                    <p className="muted">{copy.objectsLane.deleted}</p>
                     <strong>{deleted.length}</strong>
                   </div>
                 </div>
               </section>
 
               <details className="details">
-                <summary>Technical breakdown</summary>
+                <summary>{copy.detailsTitle}</summary>
                 <div className="details-grid">
                   <div>
                     <h4>
-                      Move Calls{" "}
-                      <InfoHint text="Each Move call is a smart-contract function invoked during the transaction." />
+                      {copy.moveCallsTitle}{" "}
+                      <InfoHint text={copy.infoHints.moveCalls} />
                     </h4>
                     {result.parsedTx.moveCalls.length ? (
                       <ul>
@@ -778,33 +1481,43 @@ export default function HomePage() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="muted">No Move calls recorded.</p>
+                      <p className="muted">{copy.moveCallsEmpty}</p>
                     )}
                   </div>
                   <div>
                     <h4>
-                      Objects{" "}
-                      <InfoHint text="Objects can represent coins, NFTs, shared data, or any Move struct stored on-chain." />
+                      {copy.objectsTitle}{" "}
+                      <InfoHint text={copy.infoHints.objects} />
                     </h4>
-                    {renderObjectGroup("Created", result.parsedTx.createdObjects)}
-                    {renderObjectGroup("Mutated", result.parsedTx.mutatedObjects)}
                     {renderObjectGroup(
-                      "Transferred",
+                      copy.objectsLane.created,
+                      result.parsedTx.createdObjects
+                    )}
+                    {renderObjectGroup(
+                      copy.objectsLane.mutated,
+                      result.parsedTx.mutatedObjects
+                    )}
+                    {renderObjectGroup(
+                      copy.objectsLane.transferred,
                       result.parsedTx.transferredObjects
                     )}
-                    {renderObjectGroup("Deleted", result.parsedTx.deletedObjects)}
+                    {renderObjectGroup(
+                      copy.objectsLane.deleted,
+                      result.parsedTx.deletedObjects
+                    )}
                   </div>
                 </div>
             </details>
 
             <details className="details">
-              <summary>Raw Parsed Transaction</summary>
+              <summary>{copy.rawTitle}</summary>
               <div className="raw-header">
-                <p className="muted tiny">Copy the JSON payload</p>
+                <p className="muted tiny">{copy.copyRaw}</p>
                 <CopyButton
                   value={JSON.stringify(result.parsedTx, null, 2)}
-                  label="Copy raw parsed transaction"
+                  label={copy.copyRaw}
                   variant="chip"
+                  copiedLabel={copy.actions.copied}
                 />
               </div>
               <pre>{JSON.stringify(result.parsedTx, null, 2)}</pre>
@@ -812,9 +1525,9 @@ export default function HomePage() {
           </>
       ) : (
           <div className="empty-state">
-            <p className="muted">No transaction reviewed yet.</p>
+            <p className="muted">{copy.emptyState.title}</p>
               <p className="muted tiny">
-                Paste a digest above to see participants, Move calls, gas, and object changes.
+                {copy.emptyState.subtitle}
               </p>
             </div>
           )}
@@ -832,9 +1545,9 @@ export default function HomePage() {
             />
           </div>
           <div>
-            <p className="muted tiny">About SuiScope</p>
+            <p className="muted tiny">{copy.footer.about}</p>
             <p className="muted">
-              Open-source Sui transaction explainer using the Sui JS client and mainnet RPC. Built for fast Move call insights, parties, objects, and gas clarity.
+              {copy.footer.text}
             </p>
           </div>
         </div>
@@ -844,21 +1557,21 @@ export default function HomePage() {
             target="_blank"
             rel="noreferrer"
           >
-            SuiVision transactions
+            {copy.footer.links.suivision}
           </a>
           <a
             href="https://docs.sui.io/"
             target="_blank"
             rel="noreferrer"
           >
-            Sui developer docs
+            {copy.footer.links.docs}
           </a>
           <a
             href="https://github.com/MehdiKhehdhiri/SuiScope"
             target="_blank"
             rel="noreferrer"
           >
-            GitHub
+            {copy.footer.links.github}
           </a>
         </div>
       </footer>
